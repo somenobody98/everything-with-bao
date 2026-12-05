@@ -1,11 +1,13 @@
-/* style.css: GitHub Pages wrapper. Colours copy --bg and --ink-2 from the app's Mini_App_CSS.html. */
+/* style.css: GitHub Pages wrapper. Colours copy --header, --bg and --ink-2 from the app's Mini_App_CSS.html. */
 :root {
+  --header: #3B2412;
   --bg: #F6F1E9;
   --ink-2: #6B4423;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
+    --header: #2F2015;
     --bg: #1A120B;
     --ink-2: #E0C9A0;
   }
@@ -42,8 +44,6 @@ html, body {
   height: 100%;
   border: 0;
   opacity: 0;
-  /* Keeps following the phone even when the page asks for the other scheme, so the app inside still does too. */
-  color-scheme: light dark;
 }
 
 #app.ready {
