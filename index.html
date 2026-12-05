@@ -20,7 +20,13 @@
   (function () {
     var url = String(window.EXEC_URL || "");
     var tg = window.Telegram && window.Telegram.WebApp;
+    var HEX = /^#[0-9a-fA-F]{6}$/;
     if (tg) {
+      // Colours Telegram's bars before the app has loaded. style.css follows the phone's theme, as the app does.
+      var css = getComputedStyle(document.documentElement);
+      var header = css.getPropertyValue("--header").trim(), bg = css.getPropertyValue("--bg").trim();
+      try { if (HEX.test(header)) tg.setHeaderColor(header); } catch (e) {}
+      try { if (HEX.test(bg)) tg.setBackgroundColor(bg); } catch (e) {}
       try { tg.ready(); tg.expand(); } catch (e) {}
       // A swipe down inside the app must not drag the Telegram window away.
       try { tg.disableVerticalSwipes(); } catch (e) {}
@@ -31,7 +37,6 @@
 
     // The app runs in Google's sandbox, always on a googleusercontent.com address.
     var APP_ORIGIN = /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com$/;
-    var HEX = /^#[0-9a-fA-F]{6}$/;
 
     /**
      * The launch data to hand to the app: Telegram's own URL hash, unchanged, so the app reads it
@@ -63,11 +68,6 @@
       if (!d || d.app !== "ewb" || !tg) return;
       try {
         if (d.type === "colors") {
-          if (d.scheme === "light" || d.scheme === "dark") {
-            // Asks the phone for a matching keyboard; it may still follow its own setting.
-            document.documentElement.style.colorScheme = d.scheme;
-            document.querySelector('meta[name="color-scheme"]').setAttribute("content", d.scheme);
-          }
           if (HEX.test(d.header)) tg.setHeaderColor(d.header);
           if (HEX.test(d.bg)) {
             document.documentElement.style.setProperty("--bg", d.bg);
