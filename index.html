@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- index.html: GitHub Pages wrapper. Runs Telegram's script at the top level and shows the Apps Script app in an iframe. No secrets here. -->
+<!-- index.html: GitHub Pages wrapper. Runs Telegram's script at the top level, shows the Apps Script app in an iframe and carries out the app's requests (colours, haptics, close). Address: config.js. No secrets here. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -10,6 +10,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="config.js"></script>
 </head>
 <body>
 
@@ -18,14 +19,16 @@
 
 <script>
   (function () {
-    // The web app's /exec address only. Never add "?s=..." : that part is the webhook secret.
-    var EXEC_URL = "https://script.google.com/macros/s/AKfycbyvQfqqvZNLuT40B2tclBuUcSyRk0p0oP3TmwZiYNu02lnCl0J_ectxe5iN4Gh2PMRDvg/exec";
-
+    var url = String(window.EXEC_URL || "");
     var tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
 
     var note = document.getElementById("note");
     var frame = document.getElementById("app");
+
+    // The app runs in Google's sandbox, always on a googleusercontent.com address.
+    var APP_ORIGIN = /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com$/;
+    var HEX = /^#[0-9a-fA-F]{6}$/;
 
     /**
      * The launch data to hand to the app: Telegram's own URL hash, unchanged, so the app reads it
@@ -39,8 +42,39 @@
       return "";
     }
 
-    if (!/^https:\/\/script\.google\.com\/(macros|a\/macros\/[^\/?#]+)\/s\/[A-Za-z0-9_-]+\/exec$/.test(EXEC_URL)) {
-      note.textContent = "Wrapper not set up: check the /exec URL in index.html.";
+    /** True when the sender is a frame inside our own iframe. */
+    function isInsideApp(source) {
+      var w = source;
+      for (var i = 0; w && i < 6; i++) {
+        if (w === frame.contentWindow) return true;
+        if (w === w.parent) break;
+        w = w.parent;
+      }
+      return false;
+    }
+
+    /** Requests from the app. Anything from another origin or another window is ignored. */
+    function onMessage(e) {
+      if (!APP_ORIGIN.test(e.origin) || !isInsideApp(e.source)) return;
+      var d = e.data;
+      if (!d || d.app !== "ewb" || !tg) return;
+      try {
+        if (d.type === "colors") {
+          if (HEX.test(d.header)) tg.setHeaderColor(d.header);
+          if (HEX.test(d.bg)) {
+            document.documentElement.style.setProperty("--bg", d.bg);
+            tg.setBackgroundColor(d.bg);
+          }
+        } else if (d.type === "haptic" && /^(success|error|warning)$/.test(d.kind)) {
+          tg.HapticFeedback.notificationOccurred(d.kind);
+        } else if (d.type === "close") {
+          tg.close();
+        }
+      } catch (err) {}   // an older Telegram without the feature
+    }
+
+    if (!/^https:\/\/script\.google\.com\/(macros|a\/macros\/[^\/?#]+)\/s\/[A-Za-z0-9_-]+\/exec$/.test(url)) {
+      note.textContent = "Wrapper not set up: check the /exec URL in config.js.";
       return;
     }
 
@@ -50,8 +84,9 @@
       return;
     }
 
+    window.addEventListener("message", onMessage);
     frame.addEventListener("load", function () { frame.classList.add("ready"); });
-    frame.src = EXEC_URL + hash;
+    frame.src = url + hash;
   })();
 </script>
 </body>
