@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- index.html: GitHub Pages wrapper. Runs Telegram's script at the top level and shows the Apps Script app in an iframe. No secrets here. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<title>Everything with Bao</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+
+<p id="note" role="status">Loading…</p>
+<iframe id="app" title="Everything with Bao"></iframe>
+
+<script>
+  (function () {
+    // The web app's /exec address only. Never add "?s=..." : that part is the webhook secret.
+    var EXEC_URL = "PASTE_YOUR_EXEC_URL_HERE";
+
+    var tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+
+    var note = document.getElementById("note");
+    var frame = document.getElementById("app");
+
+    /**
+     * The launch data to hand to the app: Telegram's own URL hash, unchanged, so the app reads it
+     * exactly as before. If the hash has none, it is rebuilt from Telegram.WebApp.initData.
+     * Returns "" when the page was not opened from Telegram. The server still verifies it.
+     */
+    function launchHash() {
+      var h = String(window.location.hash || "");
+      if (/[#&]tgWebAppData=[^&]/.test(h)) return h;
+      if (tg && tg.initData) return "#tgWebAppData=" + encodeURIComponent(tg.initData) + "&tgWebAppVersion=" + encodeURIComponent(tg.version || "");
+      return "";
+    }
+
+    if (!/^https:\/\/script\.google\.com\/(macros|a\/macros\/[^\/?#]+)\/s\/[A-Za-z0-9_-]+\/exec$/.test(EXEC_URL)) {
+      note.textContent = "Wrapper not set up: check the /exec URL in index.html.";
+      return;
+    }
+
+    var hash = launchHash();
+    if (!hash) {
+      note.textContent = "Open this app from Telegram.";
+      return;
+    }
+
+    frame.addEventListener("load", function () { frame.classList.add("ready"); });
+    frame.src = EXEC_URL + hash;
+  })();
+</script>
+</body>
+</html>
