@@ -7,7 +7,6 @@
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex, nofollow">
 <title>Everything with Bao</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="config.js"></script>
@@ -21,7 +20,11 @@
   (function () {
     var url = String(window.EXEC_URL || "");
     var tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+    if (tg) {
+      try { tg.ready(); tg.expand(); } catch (e) {}
+      // A swipe down inside the app must not drag the Telegram window away.
+      try { tg.disableVerticalSwipes(); } catch (e) {}
+    }
 
     var note = document.getElementById("note");
     var frame = document.getElementById("app");
@@ -60,6 +63,11 @@
       if (!d || d.app !== "ewb" || !tg) return;
       try {
         if (d.type === "colors") {
+          if (d.scheme === "light" || d.scheme === "dark") {
+            // Asks the phone for a matching keyboard; it may still follow its own setting.
+            document.documentElement.style.colorScheme = d.scheme;
+            document.querySelector('meta[name="color-scheme"]').setAttribute("content", d.scheme);
+          }
           if (HEX.test(d.header)) tg.setHeaderColor(d.header);
           if (HEX.test(d.bg)) {
             document.documentElement.style.setProperty("--bg", d.bg);
