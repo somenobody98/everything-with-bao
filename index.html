@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- index.html: GitHub Pages wrapper. Runs Telegram's script at the top level, shows the Apps Script app in an iframe and carries out the app's requests (colours, haptics, close). Address: config.js. No secrets here. -->
+<!-- index.html: GitHub Pages wrapper. Runs Telegram's script at the top level, shows the Apps Script app in an iframe once it reports "ready" and carries out the app's requests (colours, haptics, close). Address: config.js. No secrets here. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -13,7 +13,7 @@
 </head>
 <body>
 
-<p id="note" role="status">Loading…</p>
+<div id="note" role="status"><span class="spin" aria-hidden="true"></span><span id="note-text">Loading…</span></div>
 <iframe id="app" title="Everything with Bao"></iframe>
 
 <script>
@@ -32,11 +32,20 @@
       try { tg.disableVerticalSwipes(); } catch (e) {}
     }
 
-    var note = document.getElementById("note");
+    var note = document.getElementById("note-text");
+    var box = document.getElementById("note");
     var frame = document.getElementById("app");
+    var READY_FALLBACK_MS = 10000;   // the app normally says "ready" within a few seconds; this only covers one that never does
+    var fallback = 0;
 
     // The app runs in Google's sandbox, always on a googleusercontent.com address.
     var APP_ORIGIN = /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com$/;
+
+    /** Swaps "Loading…" for the app. */
+    function showApp() {
+      clearTimeout(fallback);
+      frame.classList.add("ready");
+    }
 
     /**
      * The launch data to hand to the app: Telegram's own URL hash, unchanged, so the app reads it
@@ -65,7 +74,9 @@
     function onMessage(e) {
       if (!APP_ORIGIN.test(e.origin) || !isInsideApp(e.source)) return;
       var d = e.data;
-      if (!d || d.app !== "ewb" || !tg) return;
+      if (!d || d.app !== "ewb") return;
+      if (d.type === "ready") { showApp(); return; }
+      if (!tg) return;
       try {
         if (d.type === "colors") {
           if (HEX.test(d.header)) tg.setHeaderColor(d.header);
@@ -82,18 +93,22 @@
     }
 
     if (!/^https:\/\/script\.google\.com\/(macros|a\/macros\/[^\/?#]+)\/s\/[A-Za-z0-9_-]+\/exec$/.test(url)) {
+      box.classList.add("stopped");
       note.textContent = "Wrapper not set up: check the /exec URL in config.js.";
       return;
     }
 
     var hash = launchHash();
     if (!hash) {
+      box.classList.add("stopped");
       note.textContent = "Open this app from Telegram.";
       return;
     }
 
     window.addEventListener("message", onMessage);
-    frame.addEventListener("load", function () { frame.classList.add("ready"); });
+    frame.addEventListener("load", function () {
+      if (!fallback && !frame.classList.contains("ready")) fallback = setTimeout(showApp, READY_FALLBACK_MS);
+    });
     frame.src = url + hash;
   })();
 </script>
