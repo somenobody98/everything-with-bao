@@ -1,8 +1,10 @@
-/* style.css: GitHub Pages wrapper. Colours copy --header, --bg and --ink-2 from the app's Mini_App_CSS.html. */
+/* style.css: GitHub Pages wrapper. Colours copy --header, --bg and --ink-2 from the app's Mini_App_CSS_Theme.html. */
 :root {
   --header: #3B2412;
   --bg: #F6F1E9;
   --ink-2: #6B4423;
+  --accent: #D47E30;
+  --hairline: #E5DACB;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -10,6 +12,8 @@
     --header: #2F2015;
     --bg: #1A120B;
     --ink-2: #E0C9A0;
+    --accent: #E8964A;
+    --hairline: #3D2C1E;
   }
 }
 
@@ -27,15 +31,33 @@ html, body {
   inset: 0;
   margin: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  gap: 16px;
+  padding: 24px 24px 56px;
   text-align: center;
-  font: 17px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font: 500 17px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
   color: var(--ink-2);
+  animation: note-in 0.3s ease-out 0.15s both;   /* a very quick load never flashes it */
 }
 
-/* Hidden until Google's page has loaded, so the note and page colour show instead of a white box. */
+/* The app's loading spinner: a soft ring with an orange arc */
+.spin {
+  width: 48px;
+  height: 48px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 4px solid var(--hairline);
+  border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+}
+#note.stopped .spin { display: none; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes note-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Hidden until the app says its first screen is ready, so "Loading…" shows instead of a half-built page. */
 #app {
   position: fixed;
   top: 0;
@@ -48,4 +70,11 @@ html, body {
 
 #app.ready {
   opacity: 1;
+  transition: opacity 0.18s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app.ready { transition: none; }
+  #note { animation: none; }
+  .spin { animation-duration: 1.6s; }
 }
