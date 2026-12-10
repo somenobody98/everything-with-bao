@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- index.html: GitHub Pages wrapper. Runs Telegram's script at the top level, shows the Apps Script app in an iframe once it reports "ready" and carries out the app's requests (colours, haptics, close). Address: config.js. No secrets here. -->
+<!-- index.html: GitHub Pages wrapper. Runs Telegram's script at the top level, shows the Apps Script app in an iframe once it reports "ready" (and gives it the keyboard focus) and carries out the app's requests (colours, haptics, close). Address: config.js. No secrets here. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -41,10 +41,12 @@
     // The app runs in Google's sandbox, always on a googleusercontent.com address.
     var APP_ORIGIN = /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com$/;
 
-    /** Swaps "Loading…" for the app. */
+    /** Swaps "Loading…" for the app and gives it the keyboard (on a computer the first Enter then reaches it). */
     function showApp() {
       clearTimeout(fallback);
       frame.classList.add("ready");
+      try { frame.focus(); } catch (e) {}
+      try { frame.contentWindow.focus(); } catch (e) {}
     }
 
     /**
