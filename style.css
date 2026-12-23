@@ -1,10 +1,27 @@
-/* style.css: GitHub Pages wrapper. Colours copy --header, --bg and --ink-2 from the app's Mini_App_CSS_Theme.html. */
+/* style.css: GitHub Pages wrapper. Colours copy the app's Mini_App_CSS_Theme.html tokens of the same names; the grey
+   boxes copy the app's first screen (sizes from Mini_App_CSS_Theme and, on a computer, Mini_App_CSS_Desktop). */
 :root {
   --header: #3B2412;
   --bg: #F6F1E9;
   --ink-2: #6B4423;
   --accent: #D47E30;
   --hairline: #E5DACB;
+  --surface: #FFFDF9;
+  --seg-track: #EAE2D5;
+  --skel: #ECE3D6;
+  --skel-hi: #F7F2EA;
+  --on-bar: rgba(243, 217, 164, 0.16);      /* grey boxes on the brown bars */
+  --on-bar-hi: rgba(243, 217, 164, 0.26);
+  --bar-edge: transparent;
+
+  --header-h: 48px;
+  --seg-band-h: 48px;
+  --field-h: 38px;
+  --section-gap: 17px;
+  --label-h: 14px;        /* a label's grey line; the label row itself is 20 px */
+  --label-row: 25px;      /* label row + its 5 px gap */
+  --card-h: 105px;
+  --col-pad: 16px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -14,6 +31,25 @@
     --ink-2: #E0C9A0;
     --accent: #E8964A;
     --hairline: #3D2C1E;
+    --surface: #261A10;
+    --seg-track: #2A1D13;
+    --skel: #30231A;
+    --skel-hi: #3E2E22;
+    --bar-edge: #3D2C1E;
+  }
+}
+
+/* A computer (Telegram Desktop and Web): the app's compact sizes and centred 480 px column */
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --header-h: 34px;
+    --seg-band-h: 38px;
+    --field-h: 30px;
+    --section-gap: 10px;
+    --label-h: 11px;
+    --label-row: 19px;
+    --card-h: 76px;
+    --col-pad: max(16px, calc((100% - 480px) / 2 + 16px));
   }
 }
 
@@ -26,38 +62,132 @@ html, body {
   background: var(--bg);
 }
 
+/* ---------- Grey boxes (shown at once, under the app's iframe) ---------- */
+#skel {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+html.stopped #skel, html.shown #skel { display: none; }
+
+#skel i, #skel b {
+  display: block;
+  flex: none;
+  border-radius: 7px;
+  background: linear-gradient(90deg, var(--skel) 0%, var(--skel) 35%, var(--skel-hi) 50%, var(--skel) 65%, var(--skel) 100%) var(--skel);
+  background-size: 300% 100%;
+  animation: skel 1.5s ease-in-out infinite;
+}
+#skel b { border-radius: 999px; }
+
+/* Header: date, theme switch, name */
+.sk-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--header-h);
+  padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  background: var(--header);
+  border-bottom: 1px solid var(--bar-edge);
+}
+.sk-header i, .sk-header b, .sk-tabbar i, .sk-tabbar b {
+  background: linear-gradient(90deg, var(--on-bar) 0%, var(--on-bar) 35%, var(--on-bar-hi) 50%, var(--on-bar) 65%, var(--on-bar) 100%) var(--on-bar) !important;
+  background-size: 300% 100% !important;
+}
+.sk-date { width: 170px; height: 18px; margin-right: auto; }
+.sk-switch { width: 64px; height: 32px; }
+.sk-who { width: 46px; height: 26px; }
+
+/* Sub-tabs */
+.sk-seg {
+  flex: none;
+  box-sizing: border-box;
+  height: var(--seg-band-h);
+  padding: 4px var(--col-pad);
+}
+#skel .sk-track { height: calc(var(--seg-band-h) - 8px); background: var(--seg-track); animation: none; }
+
+/* Content: Home -> Log or Trip -> Log */
+.sk-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 9px var(--col-pad) 0;
+}
+.sk-trip, html.first-trip .sk-home { display: none; }
+html.first-trip .sk-trip { display: flex; }
+
+#skel .sk-card { height: var(--card-h); border-radius: 16px; margin-bottom: var(--section-gap); }
+#skel .sk-lab { width: 72px; height: var(--label-h); margin: 3px 0 calc(var(--label-row) - var(--label-h) - 3px); }
+#skel .sk-field, #skel .sk-pills { height: var(--field-h); margin-bottom: var(--section-gap); max-width: 100%; }
+#skel .sk-field { border-radius: 12px; }
+#skel .sk-tight { margin-top: calc(8px - var(--section-gap)); }
+.sk-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sk-row > .sk-pills { margin-bottom: 0 !important; flex: 0 1 auto; }
+.sk-row { margin-bottom: var(--section-gap); }
+.sk-chips { display: flex; gap: 8px; margin: calc(8px - var(--section-gap)) 0 21px; }
+#skel .sk-chips b { height: calc(var(--field-h) - 2px); }
+.sk-save { display: flex; align-items: center; gap: 10px; }
+#skel .sk-reset { width: 48px; height: 16px; margin: 0 12px; }
+#skel .sk-btn { flex: 1 1 auto; height: calc(var(--field-h) + 8px); border-radius: 14px; }
+
+/* Trip -> Log top: trip button and defaults button, then the status pill */
+.sk-top { margin-bottom: 8px; }
+#skel .sk-trippill { width: 277px; max-width: calc(100% - 50px); height: var(--field-h); }
+#skel .sk-round { width: var(--field-h); height: var(--field-h); }
+#skel .sk-status { width: 145px; height: 24px; margin: 0 auto 8px; }
+#skel .sk-sq { width: var(--field-h); height: var(--field-h); border-radius: 12px; }
+#skel .sk-addex { width: 136px; height: var(--field-h); border-radius: 12px; }
+
+/* Bottom tab bar: the app's floating espresso bubble with four icon + label shapes (Mini_App_CSS_Theme .tabbar) */
+.sk-tabbar {
+  position: fixed;
+  left: max(14px, env(safe-area-inset-left));
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, calc(env(safe-area-inset-bottom) - 6px));
+  height: 64px;
+  box-sizing: border-box;
+  display: flex;
+  padding: 5px;
+  border-radius: 32px;
+  background: var(--header);
+  border: 1px solid rgba(243, 217, 164, 0.16);
+  box-shadow: 0 8px 28px rgba(30, 16, 6, 0.35);
+}
+@media (prefers-color-scheme: dark) { .sk-tabbar { border-color: #55402C; } }
+.sk-tabbar span { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+#skel .sk-tabbar b { width: 22px; height: 22px; border-radius: 7px; }
+#skel .sk-tabbar i { width: 48px; height: 10px; }
+@media (hover: hover) and (pointer: fine) {
+  .sk-tabbar { left: calc(50% - 170px); right: calc(50% - 170px); bottom: 12px; height: 44px; padding: 3px; }
+  .sk-tabbar span { flex-direction: row; gap: 6px; }
+  #skel .sk-tabbar b { width: 15px; height: 15px; }
+  #skel .sk-tabbar i { width: 40px; height: 9px; }
+}
+
+@keyframes skel { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* ---------- Messages when the wrapper cannot open the app ---------- */
 #note {
   position: fixed;
   inset: 0;
   margin: 0;
-  display: flex;
-  flex-direction: column;
+  display: none;
   align-items: center;
   justify-content: center;
-  gap: 16px;
   padding: 24px 24px 56px;
   text-align: center;
   font: 500 17px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
   color: var(--ink-2);
-  animation: note-in 0.3s ease-out 0.15s both;   /* a very quick load never flashes it */
 }
+#note.stopped { display: flex; }
 
-/* The app's loading spinner: a soft ring with an orange arc */
-.spin {
-  width: 48px;
-  height: 48px;
-  box-sizing: border-box;
-  border-radius: 50%;
-  border: 4px solid var(--hairline);
-  border-top-color: var(--accent);
-  animation: spin 0.8s linear infinite;
-}
-#note.stopped .spin { display: none; }
-
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes note-in { from { opacity: 0; } to { opacity: 1; } }
-
-/* Hidden until the app says its first screen is ready, so "Loading…" shows instead of a half-built page. */
+/* Hidden until the app says its first screen is ready, so the grey boxes show instead of a half-built page. */
 #app {
   position: fixed;
   top: 0;
@@ -75,6 +205,5 @@ html, body {
 
 @media (prefers-reduced-motion: reduce) {
   #app.ready { transition: none; }
-  #note { animation: none; }
-  .spin { animation-duration: 1.6s; }
+  #skel i, #skel b { animation: none; }
 }
