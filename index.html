@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- index.html: GitHub Pages wrapper. Runs Telegram's script at the top level, shows the Apps Script app in an iframe once it reports "ready" (and gives it the keyboard focus) and carries out the app's requests (colours, haptics, close). Address: config.js. No secrets here. -->
+<!-- index.html: GitHub Pages wrapper. Runs Telegram's script at the top level, draws grey boxes in the shape of the app's first screen at once, shows the Apps Script app in an iframe over them once it reports "ready" (and gives it the keyboard focus) and carries out the app's requests (colours, haptics, close, which first screen to draw next time). Address: config.js. No secrets here. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -7,13 +7,45 @@
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex, nofollow">
 <title>Everything with Bao</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=5">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="config.js"></script>
 </head>
 <body>
 
-<div id="note" role="status"><span class="spin" aria-hidden="true"></span><span id="note-text">Loading…</span></div>
+<!-- Grey boxes in the shape of the app's first screen (Home -> Log, or Trip -> Log during a trip), drawn before
+     anything else so opening never shows a spinner. The app fades in over them when it says "ready". -->
+<script>
+  // Which first screen to draw: the one the app reported last time ("home" | "trip"), home if unknown.
+  try { if (localStorage.getItem("ewb-first") === "trip") document.documentElement.classList.add("first-trip"); } catch (e) {}
+</script>
+<div id="skel" aria-hidden="true">
+  <div class="sk-header"><i class="sk-date"></i><b class="sk-switch"></b><b class="sk-who"></b></div>
+  <div class="sk-seg"><b class="sk-track"></b></div>
+  <div class="sk-main sk-home">
+    <i class="sk-card"></i>
+    <i class="sk-lab"></i><b class="sk-pills" style="width:244px"></b>
+    <i class="sk-lab"></i><i class="sk-field"></i>
+    <i class="sk-lab"></i><b class="sk-pills" style="width:128px"></b>
+    <i class="sk-lab"></i><i class="sk-field"></i>
+    <div class="sk-chips"><b style="width:74px"></b><b style="width:102px"></b></div>
+    <div class="sk-save"><i class="sk-reset"></i><i class="sk-btn"></i></div>
+  </div>
+  <div class="sk-main sk-trip">
+    <div class="sk-row sk-top"><b class="sk-trippill"></b><b class="sk-round"></b></div>
+    <b class="sk-status"></b>
+    <i class="sk-card"></i>
+    <i class="sk-lab"></i><div class="sk-row"><b class="sk-pills" style="width:288px"></b><i class="sk-sq"></i></div>
+    <i class="sk-lab"></i><div class="sk-row"><b class="sk-pills" style="width:196px"></b><i class="sk-addex"></i></div>
+    <i class="sk-field sk-tight"></i>
+    <i class="sk-lab"></i><b class="sk-pills" style="width:100%"></b>
+    <i class="sk-lab"></i><i class="sk-field"></i>
+    <i class="sk-lab"></i><b class="sk-pills" style="width:210px"></b>
+    <i class="sk-lab"></i><i class="sk-field"></i>
+  </div>
+  <div class="sk-tabbar"><span><b></b><i></i></span><span><b></b><i></i></span><span><b></b><i></i></span><span><b></b><i></i></span></div>
+</div>
+<div id="note" role="status"><span id="note-text"></span></div>
 <iframe id="app" title="Everything with Bao"></iframe>
 
 <script>
@@ -41,10 +73,11 @@
     // The app runs in Google's sandbox, always on a googleusercontent.com address.
     var APP_ORIGIN = /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com$/;
 
-    /** Swaps "Loading…" for the app and gives it the keyboard (on a computer the first Enter then reaches it). */
+    /** Fades the app in over the grey boxes and gives it the keyboard (on a computer the first Enter then reaches it). */
     function showApp() {
       clearTimeout(fallback);
       frame.classList.add("ready");
+      setTimeout(function () { document.documentElement.classList.add("shown"); }, 400);   // grey boxes stop once covered
       try { frame.focus(); } catch (e) {}
       try { frame.contentWindow.focus(); } catch (e) {}
     }
@@ -78,6 +111,10 @@
       var d = e.data;
       if (!d || d.app !== "ewb") return;
       if (d.type === "ready") { showApp(); return; }
+      if (d.type === "mode") {   // which first screen to draw next time
+        try { if (d.mode === "home" || d.mode === "trip") localStorage.setItem("ewb-first", d.mode); } catch (err) {}
+        return;
+      }
       if (!tg) return;
       try {
         if (d.type === "colors") {
@@ -95,6 +132,7 @@
     }
 
     if (!/^https:\/\/script\.google\.com\/(macros|a\/macros\/[^\/?#]+)\/s\/[A-Za-z0-9_-]+\/exec$/.test(url)) {
+      document.documentElement.classList.add("stopped");
       box.classList.add("stopped");
       note.textContent = "Wrapper not set up: check the /exec URL in config.js.";
       return;
@@ -102,6 +140,7 @@
 
     var hash = launchHash();
     if (!hash) {
+      document.documentElement.classList.add("stopped");
       box.classList.add("stopped");
       note.textContent = "Open this app from Telegram.";
       return;
