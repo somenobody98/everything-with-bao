@@ -1,22 +1,52 @@
-/* style.css: GitHub Pages wrapper. Colours copy the app's Mini_App_CSS_Theme.html tokens of the same names; the grey
-   boxes copy the app's first screen (sizes from Mini_App_CSS_Theme and, on a computer, Mini_App_CSS_Desktop). */
+/* style.css: GitHub Pages wrapper. Colours copy the app's Mini_App_CSS_Theme.html tokens of the same names. Home: a
+   still picture of the Log screen (sizes from Mini_App_CSS_Theme / _Home and, on a computer, Mini_App_CSS_Desktop).
+   During a trip: grey boxes in the shape of Trip -> Log. html.dark (set in index.html from the phone's theme, as
+   the app does) switches to the dark values. */
 :root {
   --header: #3B2412;
+  --bar-edge: transparent;
+  --on-header: #FDFBD4;
+  --header-muted: #F3D9A4;
+  --tab-active: #F5A55A;
+  --tab-capsule: rgba(243, 217, 164, 0.18);
   --bg: #F6F1E9;
-  --ink-2: #6B4423;
-  --accent: #D47E30;
-  --hairline: #E5DACB;
   --surface: #FFFDF9;
+  --surface-2: #EEE6DA;
+  --tint: #F0E2D0;
+  --thumb-edge: transparent;
+  --ink: #2B1A0A;
+  --ink-2: #6B4423;
+  --ink-3: #7A6A55;
+  --ink-ph: #A39380;
+  --primary: #8D5A2B;
+  --accent: #D47E30;
+  --accent-fill: #D47E30;
+  --on-accent: #2B1A0A;
+  --outline: #8D6E52;
+  --hairline: #E5DACB;
+  --chip-border: #D6C8B4;
   --seg-track: #EAE2D5;
+  --seg-thumb: #D9BF86;
+  --seg-edge: #B89A5E;
+  --seg-shadow: 0 1px 3px rgba(59, 36, 18, 0.25);
+  --switch-track: rgba(243, 217, 164, 0.16);
+  --switch-edge: rgba(243, 217, 164, 0.55);
+  --pill-bg: rgba(243, 217, 164, 0.14);
+  --field-shadow: 0 1px 2px rgba(59, 36, 18, 0.10), 0 3px 8px rgba(59, 36, 18, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --btn-shadow: var(--field-shadow);
+  --btn-shadow-solid: 0 1px 2px rgba(59, 36, 18, 0.20), 0 3px 8px rgba(59, 36, 18, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -2px 0 rgba(0, 0, 0, 0.10);
+  --header-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.25);
   --skel: #ECE3D6;
   --skel-hi: #F7F2EA;
   --on-bar: rgba(243, 217, 164, 0.16);      /* grey boxes on the brown bars */
   --on-bar-hi: rgba(243, 217, 164, 0.26);
-  --bar-edge: transparent;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
 
   --header-h: 48px;
   --seg-band-h: 48px;
+  --seg-h: 40px;
   --field-h: 38px;
+  --bubble-h: 36px;
   --section-gap: 17px;
   --label-h: 14px;        /* a label's grey line; the label row itself is 20 px */
   --label-row: 25px;      /* label row + its 5 px gap */
@@ -24,19 +54,35 @@
   --col-pad: 16px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --header: #2F2015;
-    --bg: #1A120B;
-    --ink-2: #E0C9A0;
-    --accent: #E8964A;
-    --hairline: #3D2C1E;
-    --surface: #261A10;
-    --seg-track: #2A1D13;
-    --skel: #30231A;
-    --skel-hi: #3E2E22;
-    --bar-edge: #3D2C1E;
-  }
+html.dark {
+  --header: #2F2015;
+  --bar-edge: #55402C;
+  --on-header: #F6EFD9;
+  --bg: #1A120B;
+  --surface: #261A10;
+  --surface-2: #30221A;
+  --tint: #5A4129;
+  --thumb-edge: #7A5C3A;
+  --ink: #F6EFD9;
+  --ink-2: #E0C9A0;
+  --ink-3: #B39C7D;
+  --ink-ph: #857159;
+  --primary: #E0A060;
+  --accent: #E8964A;
+  --accent-fill: #C97A36;
+  --on-accent: #1A120B;
+  --outline: #8A7058;
+  --hairline: #3D2C1E;
+  --chip-border: #5A4430;
+  --seg-track: #2A1D13;
+  --seg-thumb: #6B5233;
+  --seg-edge: #8A7058;
+  --seg-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --field-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 3px 8px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --btn-shadow-solid: 0 1px 2px rgba(0, 0, 0, 0.5), 0 3px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+  --skel: #30231A;
+  --skel-hi: #3E2E22;
+  color-scheme: dark;
 }
 
 /* A computer (Telegram Desktop and Web): the app's compact sizes and centred 480 px column */
@@ -44,7 +90,9 @@
   :root {
     --header-h: 34px;
     --seg-band-h: 38px;
+    --seg-h: 30px;
     --field-h: 30px;
+    --bubble-h: 28px;
     --section-gap: 10px;
     --label-h: 11px;
     --label-row: 19px;
@@ -62,7 +110,240 @@ html, body {
   background: var(--bg);
 }
 
-/* ---------- Grey boxes (shown at once, under the app's iframe) ---------- */
+/* ---------- Home: still picture of the Log screen (shown at once, under the app's iframe) ----------
+   Copies the app's rules of the same names without the "ls-" (Mini_App_CSS_Theme, _Home; round 3 raised buttons).
+   Nothing moves: the app's own screen replaces it with a short fade. */
+#still {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  font-family: var(--font);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+}
+html.stopped #still, html.shown #still, html.first-trip #still { display: none; }
+#still *, #still *::before { box-sizing: border-box; }
+#still .ico {
+  width: 22px; height: 22px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+}
+#still .ico-16 { width: 16px; height: 16px; stroke-width: 2; }
+
+/* Header: date, theme switch, name pill */
+.ls-header { flex: none; background: var(--header); border-bottom: 1px solid var(--bar-edge); padding-top: env(safe-area-inset-top); }
+.ls-header-row {
+  height: var(--header-h);
+  display: flex; align-items: center;
+  padding: 0 max(12px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+}
+.ls-title {
+  min-width: 0; margin-right: 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  color: var(--on-header); font-size: 17px; line-height: 22px; font-weight: 600;
+}
+.ls-switch { flex: none; margin-left: auto; height: 44px; padding: 0 2px; display: flex; align-items: center; color: var(--header-muted); }
+.ls-track {
+  position: relative; display: block; width: 64px; height: 32px; border-radius: 16px;
+  background: var(--switch-track); border: 1px solid var(--switch-edge);
+}
+.ls-track > .ico { position: absolute; top: 7px; opacity: 0.7; }
+.ls-sun-bg { left: 8px; }
+.ls-moon-bg { right: 8px; }
+.ls-knob {
+  position: absolute; left: 2px; top: 2px; width: 26px; height: 26px; border-radius: 13px;
+  background: var(--header-muted); color: var(--header);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+#still .ls-knob .ico { stroke-width: 2.2; }
+.ls-knob .ls-moon, html.dark .ls-knob .ls-sun { display: none; }
+html.dark .ls-knob .ls-moon { display: block; }
+html.dark .ls-knob { transform: translateX(32px); }
+.ls-who {
+  flex: none; margin-left: 8px; min-height: 26px; padding: 4px 12px; border-radius: 13px;
+  font-size: 13px; font-weight: 600; line-height: 18px;
+  color: var(--header-muted); background: var(--pill-bg); box-shadow: var(--header-btn-shadow);
+}
+.ls-who { display: inline-flex; align-items: center; gap: 6px; }
+.ls-who:has(> #ls-who-l:empty) { display: none; }
+.ls-chev {   /* the dropdown arrow, only when the app said this person can switch (look.can) */
+  display: none; flex: none; width: 10px; height: 10px;
+  fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round;
+}
+.ls-who.can .ls-chev { display: block; }
+
+/* Sub-tabs: Log chosen */
+.ls-seg-band {
+  flex: none; height: var(--seg-band-h);
+  padding: 4px max(16px, env(safe-area-inset-right)) 4px max(16px, env(safe-area-inset-left));
+}
+.ls-seg-track { position: relative; display: flex; height: var(--seg-h); padding: 0 3px; border-radius: 20px; background: var(--seg-track); }
+.ls-seg-thumb {
+  position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3);
+  border-radius: 17px; background: var(--seg-thumb); border: 1px solid var(--seg-edge); box-shadow: var(--seg-shadow);
+}
+.ls-seg {
+  flex: 1 1 0; min-width: 0; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 500; color: var(--ink-2); white-space: nowrap;
+}
+.ls-seg.on { font-weight: 700; color: var(--ink); }
+
+/* Log form */
+.ls-main {
+  flex: 1 1 auto; min-height: 0; overflow: hidden;
+  display: flex; flex-direction: column; gap: var(--section-gap);
+  padding: 8px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+}
+.ls-amount {
+  flex: none; display: flex; flex-direction: column; align-items: center;
+  padding: 8px 16px 6px; text-align: center;
+  background: var(--surface); border: 1px solid var(--hairline); border-radius: 18px;
+}
+.ls-amount > span { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; }
+.ls-expr { height: 20px; visibility: hidden; font-size: 15px; line-height: 20px; }   /* a hidden "0", as the app keeps a blank line's height */
+.ls-total {
+  height: 50px; color: var(--ink-3);
+  font-size: 44px; line-height: 50px; font-weight: 700; letter-spacing: -0.5px; font-variant-numeric: tabular-nums;
+}
+.ls-cur { color: var(--accent); }
+.ls-msg { height: 18px; font-size: 13px; line-height: 18px; color: var(--ink-3); }
+/* Where the phone trims text to its letters (as the app's .amount does), the same trimmed layout, so the card is
+   exactly the app's height and nothing below it moves when the app fades in */
+@supports (text-box: trim-both cap alphabetic) {
+  .ls-amount { padding: 12px 16px 9px; gap: 14px; }
+  .ls-amount > span {
+    height: auto;
+    text-box: trim-both cap alphabetic;
+    padding-block: 6px; margin-block: -6px;
+    overflow-x: clip; overflow-y: visible;
+  }
+  .ls-amount > .ls-msg { margin-top: -4px; }
+}
+.ls-field { flex: none; min-width: 0; }
+.ls-lrow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-height: 20px; margin: 0 0 4px; }
+.ls-label { font-size: 16px; line-height: 20px; font-weight: 600; color: var(--ink-2); }
+.ls-req { font-size: 13px; line-height: 18px; font-style: italic; color: var(--ink-3); }
+.ls-pills {
+  display: inline-flex; flex-wrap: nowrap; vertical-align: top; max-width: 100%; padding: 0 2px;
+  background: var(--surface); border: 1px solid var(--hairline); border-radius: 14px;
+}
+.ls-pill {
+  position: relative; flex: none; display: inline-flex; align-items: center;
+  height: var(--bubble-h); padding: 0 10px; color: var(--ink); white-space: nowrap;
+}
+.ls-pill.on { padding-left: 28px; }
+.ls-pill.on::before {   /* the tinted capsule the app slides under the chosen bubble */
+  content: ""; position: absolute; left: 0; right: 0; top: 2px; bottom: 2px;
+  border-radius: 11px; background: var(--tint); box-shadow: inset 0 0 0 1px var(--thumb-edge);
+}
+.ls-tick {
+  position: absolute; left: 10px; top: 50%; width: 14px; height: 14px; margin-top: -7px;
+  fill: none; stroke: var(--primary); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+}
+.ls-pt { position: relative; font-size: 13px; line-height: 1; font-weight: 500; }
+.ls-pt b { font-size: 18px; font-weight: 600; }
+.ls-input {
+  position: relative; display: flex; align-items: center;
+  height: var(--field-h); padding: 0 12px 0 10px; overflow: hidden; white-space: nowrap;
+  font-size: 17px; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--outline); border-radius: 12px;
+}
+.ls-ph { color: var(--ink-ph); }
+.ls-date { padding-right: 38px; }
+#still .ls-cal { position: absolute; right: 7px; top: 50%; width: 24px; height: 24px; margin-top: -12px; stroke-width: 1.8; color: var(--ink-2); }
+.ls-chips { display: flex; gap: 8px; margin-top: 8px; }
+.ls-chip {
+  display: inline-flex; align-items: center; height: var(--bubble-h); padding: 0 14px;
+  border: 1.5px solid var(--chip-border); border-radius: 999px;
+  background: var(--surface-2); color: var(--ink); font-size: 15px; font-weight: 500;
+  box-shadow: var(--btn-shadow);
+}
+.ls-savebar { flex: none; display: flex; gap: 10px; margin-top: 4px; }
+.ls-reset {
+  flex: none; min-width: 72px; height: 46px; padding: 0 10px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--primary); font-size: 18px; font-weight: 500;
+}
+.ls-save {
+  flex: 1 1 0; min-width: 0; height: 46px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent-fill); color: var(--on-accent); font-size: 18px; font-weight: 600;
+  box-shadow: var(--btn-shadow-solid);
+}
+
+/* Bottom tab bar: Home chosen */
+.ls-tabbar {
+  position: fixed;
+  left: max(14px, env(safe-area-inset-left));
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, calc(env(safe-area-inset-bottom) - 6px));
+  height: 64px; padding: 5px; border-radius: 32px;
+  background: var(--header);
+  border: 1px solid rgba(243, 217, 164, 0.16);
+  box-shadow: 0 8px 28px rgba(30, 16, 6, 0.35), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+}
+html.dark .ls-tabbar { border-color: var(--bar-edge); }
+.ls-tabbar-row { display: flex; height: 100%; }
+.ls-tab {
+  flex: 1 1 0; min-width: 0; border-radius: 999px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  font-size: 12px; font-weight: 600; color: var(--header-muted); white-space: nowrap;
+}
+.ls-tab.on { color: var(--tab-active); background: var(--tab-capsule); }
+
+/* A computer: the app's compact sizes (Mini_App_CSS_Desktop) in its centred 480 px column */
+@media (hover: hover) and (pointer: fine) {
+  .ls-header-row { max-width: 480px; margin: 0 auto; padding: 0 12px 0 16px; }
+  .ls-title { font-size: 13px; line-height: 17px; overflow: visible; text-overflow: clip; }
+  .ls-switch { height: 30px; }
+  .ls-track { width: 44px; height: 22px; border-radius: 11px; }
+  #still .ls-track > .ico { top: 4px; width: 12px; height: 12px; }
+  .ls-sun-bg { left: 5px; }
+  .ls-moon-bg { right: 5px; }
+  .ls-knob { width: 16px; height: 16px; border-radius: 8px; }
+  #still .ls-knob .ico { width: 11px; height: 11px; }
+  html.dark .ls-knob { transform: translateX(22px); }
+  .ls-who { font-size: 10px; line-height: 14px; padding: 2px 8px; min-height: 0; gap: 4px; }
+  .ls-chev { width: 8px; height: 8px; }
+  .ls-seg-band, .ls-main { padding-left: var(--col-pad); padding-right: var(--col-pad); }
+  .ls-seg-track { border-radius: 15px; }
+  .ls-seg-thumb { border-radius: 13px; }
+  .ls-seg { font-size: 11px; }
+  .ls-amount { padding: 6px 12px 4px; border-radius: 14px; }
+  @supports (text-box: trim-both cap alphabetic) { .ls-amount { padding: 9px 12px 7px; gap: 10px; } }
+  .ls-expr { height: 15px; font-size: 11px; line-height: 15px; }
+  .ls-total { height: 38px; font-size: 33px; line-height: 38px; }
+  .ls-msg { height: 14px; font-size: 10px; line-height: 14px; }
+  .ls-lrow { min-height: 16px; margin-bottom: 3px; }
+  .ls-label { font-size: 12px; line-height: 15px; }
+  .ls-req { font-size: 10px; line-height: 14px; }
+  .ls-pills { border-radius: 12px; }
+  .ls-pill { padding: 0 7px; }
+  .ls-pill.on { padding-left: 21px; }
+  .ls-pill.on::before { border-radius: 9px; }
+  .ls-tick { left: 7px; width: 11px; height: 11px; margin-top: -5.5px; }
+  .ls-pt { font-size: 10px; }
+  .ls-pt b { font-size: 14px; }
+  .ls-input { font-size: 13px; padding: 0 10px 0 9px; }
+  .ls-date { padding-right: 28px; }
+  #still .ls-cal { right: 6px; width: 18px; height: 18px; margin-top: -9px; }
+  .ls-chips { gap: 6px; margin-top: 6px; }
+  .ls-chip { height: 26px; padding: 0 10px; border-width: 1px; font-size: 11px; }
+  .ls-reset, .ls-save { height: 34px; font-size: 14px; }
+  .ls-reset { min-width: 58px; }
+  .ls-tabbar { left: 50%; right: auto; width: max-content; translate: -50% 0; bottom: 12px; height: 44px; padding: 3px; }
+  .ls-tabbar-row { gap: 2px; }
+  .ls-tab { flex: none; flex-direction: row; gap: 5px; padding: 0 12px; font-size: 11px; }
+  #still .ls-tab .ico { width: 15px; height: 15px; }
+}
+
+/* ---------- Trip: grey boxes (shown at once, under the app's iframe) ---------- */
 #skel {
   position: fixed;
   inset: 0;
@@ -70,7 +351,7 @@ html, body {
   flex-direction: column;
   pointer-events: none;
 }
-html.stopped #skel, html.shown #skel { display: none; }
+html.stopped #skel, html.shown #skel, html:not(.first-trip) #skel { display: none; }
 
 #skel i, #skel b {
   display: block;
@@ -110,7 +391,7 @@ html.stopped #skel, html.shown #skel { display: none; }
 }
 #skel .sk-track { height: calc(var(--seg-band-h) - 8px); background: var(--seg-track); animation: none; }
 
-/* Content: Home -> Log or Trip -> Log */
+/* Content: Trip -> Log */
 .sk-main {
   flex: 1 1 auto;
   min-height: 0;
@@ -119,9 +400,6 @@ html.stopped #skel, html.shown #skel { display: none; }
   flex-direction: column;
   padding: 9px var(--col-pad) 0;
 }
-.sk-trip, html.first-trip .sk-home { display: none; }
-html.first-trip .sk-trip { display: flex; }
-
 #skel .sk-card { height: var(--card-h); border-radius: 16px; margin-bottom: var(--section-gap); }
 #skel .sk-lab { width: 72px; height: var(--label-h); margin: 3px 0 calc(var(--label-row) - var(--label-h) - 3px); }
 #skel .sk-field, #skel .sk-pills { height: var(--field-h); margin-bottom: var(--section-gap); max-width: 100%; }
@@ -130,11 +408,6 @@ html.first-trip .sk-trip { display: flex; }
 .sk-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .sk-row > .sk-pills { margin-bottom: 0 !important; flex: 0 1 auto; }
 .sk-row { margin-bottom: var(--section-gap); }
-.sk-chips { display: flex; gap: 8px; margin: calc(8px - var(--section-gap)) 0 21px; }
-#skel .sk-chips b { height: calc(var(--field-h) - 2px); }
-.sk-save { display: flex; align-items: center; gap: 10px; }
-#skel .sk-reset { width: 48px; height: 16px; margin: 0 12px; }
-#skel .sk-btn { flex: 1 1 auto; height: calc(var(--field-h) + 8px); border-radius: 14px; }
 
 /* Trip -> Log top: trip button and defaults button, then the status pill */
 .sk-top { margin-bottom: 8px; }
@@ -159,7 +432,7 @@ html.first-trip .sk-trip { display: flex; }
   border: 1px solid rgba(243, 217, 164, 0.16);
   box-shadow: 0 8px 28px rgba(30, 16, 6, 0.35);
 }
-@media (prefers-color-scheme: dark) { .sk-tabbar { border-color: #55402C; } }
+html.dark .sk-tabbar { border-color: var(--bar-edge); }
 .sk-tabbar span { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
 #skel .sk-tabbar b { width: 22px; height: 22px; border-radius: 7px; }
 #skel .sk-tabbar i { width: 48px; height: 10px; }
@@ -187,7 +460,7 @@ html.first-trip .sk-trip { display: flex; }
 }
 #note.stopped { display: flex; }
 
-/* Hidden until the app says its first screen is ready, so the grey boxes show instead of a half-built page. */
+/* Hidden until the app says its first screen is ready, so the still screen (or grey boxes) shows instead of a half-built page. */
 #app {
   position: fixed;
   top: 0;
