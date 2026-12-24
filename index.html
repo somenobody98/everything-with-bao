@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- index.html: GitHub Pages wrapper. Runs Telegram's script at the top level, draws a still picture of the app's Log screen at once (grey boxes during a trip), shows the Apps Script app in an iframe over it once it reports "ready" (and gives it the keyboard focus) and carries out the app's requests (colours, haptics, close, which first screen to draw next time and how it looks). Address: config.js. No secrets here. -->
+<!-- index.html: GitHub Pages wrapper. Runs Telegram's script at the top level, draws grey boxes in the shape of the app's first screen at once, shows the Apps Script app in an iframe over them once it reports "ready" (and gives it the keyboard focus) and carries out the app's requests (colours, haptics, close, which first screen to draw next time). Address: config.js. No secrets here. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -7,120 +7,30 @@
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex, nofollow">
 <title>Everything with Bao</title>
-<script>
-  // Before first paint: the phone's theme (the app always opens in it, so the still screen matches what fades in)
-  // and the first screen the app reported last time ("home" | "trip"), home if unknown.
-  (function () {
-    var d = document.documentElement;
-    try { if (window.matchMedia("(prefers-color-scheme: dark)").matches) d.classList.add("dark"); } catch (e) {}
-    try { if (localStorage.getItem("ewb-first") === "trip") d.classList.add("first-trip"); } catch (e) {}
-  })();
-</script>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="config.js"></script>
 </head>
 <body>
 
-<!-- Drawn before anything else so opening never shows a spinner; the app fades in over it when it says "ready".
-     Home: a still picture of the real Log screen (today's date, the phone's theme, the name the app reported last).
-     During a trip: grey boxes in the shape of Trip -> Log. Nothing here can be tapped. -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <symbol id="ico-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
-  <symbol id="ico-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
-  <symbol id="ico-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
-  <symbol id="ico-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
-  <symbol id="ico-repeat" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
-  <symbol id="ico-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol>
-  <symbol id="ico-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
-  <symbol id="ico-chev" viewBox="0 0 24 24"><path d="M5.5 9l6.5 6 6.5-6"/></symbol>
-  <symbol id="ico-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
-</svg>
-
-<!-- Home: the Log screen as it looks when it opens (copied from Mini_App.html and Mini_App_Home.html) -->
-<div id="still" aria-hidden="true">
-  <div class="ls-header"><div class="ls-header-row">
-    <span class="ls-title" id="ls-date"></span>
-    <span class="ls-switch"><span class="ls-track">
-      <svg class="ico ico-16 ls-sun-bg"><use href="#ico-sun"/></svg><svg class="ico ico-16 ls-moon-bg"><use href="#ico-moon"/></svg>
-      <span class="ls-knob"><svg class="ico ico-16 ls-sun"><use href="#ico-sun"/></svg><svg class="ico ico-16 ls-moon"><use href="#ico-moon"/></svg></span>
-    </span></span>
-    <span class="ls-who" id="ls-who"><span id="ls-who-l"></span><svg class="ls-chev"><use href="#ico-chev"/></svg></span>
-  </div></div>
-  <div class="ls-seg-band"><div class="ls-seg-track">
-    <span class="ls-seg-thumb"></span><span class="ls-seg on">Log</span><span class="ls-seg">Today</span><span class="ls-seg">Monthly</span>
-  </div></div>
-  <div class="ls-main">
-    <div class="ls-amount">
-      <span class="ls-expr">0</span>
-      <span class="ls-total"><span class="ls-cur">$</span>0.00</span>
-      <span class="ls-msg">Tap to enter amount</span>
-    </div>
-    <div class="ls-field">
-      <div class="ls-lrow"><span class="ls-label">Category</span></div>
-      <div class="ls-pills">
-        <span class="ls-pill on"><svg class="ls-tick"><use href="#ico-check"/></svg><span class="ls-pt"><b>F</b>ood</span></span>
-        <span class="ls-pill"><span class="ls-pt"><b>S</b>hopping</span></span>
-        <span class="ls-pill"><span class="ls-pt"><b>T</b>ransport</span></span>
-        <span class="ls-pill"><span class="ls-pt"><b>O</b>thers</span></span>
-      </div>
-    </div>
-    <div class="ls-field">
-      <div class="ls-lrow"><span class="ls-label">Description</span><span class="ls-req">*Required</span></div>
-      <div class="ls-input ls-ph">E.g. Kopitiam lunch</div>
-    </div>
-    <div class="ls-field">
-      <div class="ls-lrow"><span class="ls-label">Split</span></div>
-      <div class="ls-pills">
-        <span class="ls-pill on"><svg class="ls-tick"><use href="#ico-check"/></svg><span class="ls-pt"><b>A</b>lone</span></span>
-        <span class="ls-pill"><span class="ls-pt"><b>T</b>ogether</span></span>
-        <span class="ls-pill" id="ls-other"><span class="ls-pt"><b id="ls-other-c"></b><span id="ls-other-r"></span></span></span>
-      </div>
-    </div>
-    <div class="ls-field">
-      <div class="ls-lrow"><span class="ls-label">Date</span></div>
-      <div class="ls-input ls-ph ls-date"><span id="ls-day"></span><svg class="ico ls-cal"><use href="#ico-calendar"/></svg></div>
-      <div class="ls-chips"><span class="ls-chip">Today</span><span class="ls-chip">Yesterday</span></div>
-    </div>
-    <div class="ls-savebar"><span class="ls-reset">Reset</span><span class="ls-save">Log Expense</span></div>
-  </div>
-  <div class="ls-tabbar"><div class="ls-tabbar-row">
-    <span class="ls-tab on"><svg class="ico"><use href="#ico-home"/></svg><span>Home</span></span>
-    <span class="ls-tab"><svg class="ico"><use href="#ico-bell"/></svg><span>Reminders</span></span>
-    <span class="ls-tab"><svg class="ico"><use href="#ico-repeat"/></svg><span>Recurring</span></span>
-    <span class="ls-tab"><svg class="ico"><use href="#ico-plane"/></svg><span>Trip</span></span>
-  </div></div>
-</div>
+<!-- Grey boxes in the shape of the app's first screen (Home -> Log, or Trip -> Log during a trip), drawn before
+     anything else so opening never shows a spinner. The app fades in over them when it says "ready". -->
 <script>
-  // Fills in the still Log screen: today on the phone's clock, and the name (and the other person on the third
-  // Split pill, and the arrow when switching is possible) from the "look" the app sent last time. No name saved yet: the name pill stays hidden.
-  (function () {
-    var WEEKDAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    var t = new Date(), dm = t.getDate() + " " + MON[t.getMonth()];
-    document.getElementById("ls-date").textContent = WEEKDAY[t.getDay()] + ", " + dm + " " + t.getFullYear();
-    document.getElementById("ls-day").textContent = "Today (" + dm + ")";
-    var who = "", can = false;
-    try {
-      var look = JSON.parse(localStorage.getItem("ewb-look") || "null");
-      if (look && /^[A-Za-z]{1,20}$/.test(look.who)) { who = look.who; can = look.can === true; }
-    } catch (e) {}
-    if (who) {
-      var other = who === "YK" ? "Bao" : "YK";   // the app's own rule (otherPerson in Mini_App_Trip)
-      document.getElementById("ls-who-l").textContent = who;
-      if (can) document.getElementById("ls-who").classList.add("can");   // the arrow, as the app shows it
-      document.getElementById("ls-other-c").textContent = other.charAt(0);
-      document.getElementById("ls-other-r").textContent = other.slice(1);
-    } else {
-      document.getElementById("ls-other").style.display = "none";
-    }
-  })();
+  // Which first screen to draw: the one the app reported last time ("home" | "trip"), home if unknown.
+  try { if (localStorage.getItem("ewb-first") === "trip") document.documentElement.classList.add("first-trip"); } catch (e) {}
 </script>
-
-<!-- Trip: grey boxes in the shape of Trip -> Log -->
 <div id="skel" aria-hidden="true">
   <div class="sk-header"><i class="sk-date"></i><b class="sk-switch"></b><b class="sk-who"></b></div>
   <div class="sk-seg"><b class="sk-track"></b></div>
+  <div class="sk-main sk-home">
+    <i class="sk-card"></i>
+    <i class="sk-lab"></i><b class="sk-pills" style="width:244px"></b>
+    <i class="sk-lab"></i><i class="sk-field"></i>
+    <i class="sk-lab"></i><b class="sk-pills" style="width:128px"></b>
+    <i class="sk-lab"></i><i class="sk-field"></i>
+    <div class="sk-chips"><b style="width:74px"></b><b style="width:102px"></b></div>
+    <div class="sk-save"><i class="sk-reset"></i><i class="sk-btn"></i></div>
+  </div>
   <div class="sk-main sk-trip">
     <div class="sk-row sk-top"><b class="sk-trippill"></b><b class="sk-round"></b></div>
     <b class="sk-status"></b>
@@ -163,11 +73,11 @@
     // The app runs in Google's sandbox, always on a googleusercontent.com address.
     var APP_ORIGIN = /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com$/;
 
-    /** Fades the app in over the still screen and gives it the keyboard (on a computer the first Enter then reaches it). */
+    /** Fades the app in over the grey boxes and gives it the keyboard (on a computer the first Enter then reaches it). */
     function showApp() {
       clearTimeout(fallback);
       frame.classList.add("ready");
-      setTimeout(function () { document.documentElement.classList.add("shown"); }, 400);   // the still screen goes once covered
+      setTimeout(function () { document.documentElement.classList.add("shown"); }, 400);   // grey boxes stop once covered
       try { frame.focus(); } catch (e) {}
       try { frame.contentWindow.focus(); } catch (e) {}
     }
@@ -203,16 +113,6 @@
       if (d.type === "ready") { showApp(); return; }
       if (d.type === "mode") {   // which first screen to draw next time
         try { if (d.mode === "home" || d.mode === "trip") localStorage.setItem("ewb-first", d.mode); } catch (err) {}
-        return;
-      }
-      // How the still Log screen should look next time: { theme: "light" | "dark", who: the real person's name,
-      // can: true when the name pill can switch account (optional; shows its arrow) }.
-      if (d.type === "look") {
-        try {
-          if ((d.theme === "light" || d.theme === "dark") && typeof d.who === "string" && /^[A-Za-z]{1,20}$/.test(d.who)) {
-            localStorage.setItem("ewb-look", JSON.stringify({ theme: d.theme, who: d.who, can: d.can === true }));
-          }
-        } catch (err) {}
         return;
       }
       // The app's last start-up answer, kept here because the phone may wipe the app frame's own storage when the
