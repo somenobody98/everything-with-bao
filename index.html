@@ -115,6 +115,22 @@
         try { if (d.mode === "home" || d.mode === "trip") localStorage.setItem("ewb-first", d.mode); } catch (err) {}
         return;
       }
+      // The app's last start-up answer, kept here because the phone may wipe the app frame's own storage when the
+      // app closes (iPhone). Handed back only to the app's frame, and only for the same Telegram user.
+      if (d.type === "boot-get") {
+        var c = null;
+        try { c = JSON.parse(localStorage.getItem("ewb-boot") || "null"); } catch (err) { c = null; }
+        try { e.source.postMessage({ app: "ewb", type: "boot", data: c && c.uid && c.uid === String(d.uid || "") ? c : null }, e.origin); } catch (err) {}
+        return;
+      }
+      if (d.type === "boot-set") {
+        try { if (d.data && d.data.uid) localStorage.setItem("ewb-boot", JSON.stringify(d.data)); } catch (err) {}
+        return;
+      }
+      if (d.type === "boot-clear") {
+        try { localStorage.removeItem("ewb-boot"); } catch (err) {}
+        return;
+      }
       if (!tg) return;
       try {
         if (d.type === "colors") {
